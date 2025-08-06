@@ -2,6 +2,7 @@ import {IsOptional, IsEmail, IsNotEmpty, MinLength, MaxLength} from 'class-valid
 
 export class SignupDto {
   @IsEmail()
+  @IsNotEmpty()
   email: string;
 
   @IsNotEmpty()
@@ -16,6 +17,7 @@ export class SignupDto {
 
 export class loginDto {
   @IsEmail()
+  @IsNotEmpty()
   email: string;
 
   @IsNotEmpty()
@@ -23,4 +25,21 @@ export class loginDto {
   @MaxLength(12)
   password: string;
 
+ 
+
 }
+
+export class AdminUser{
+  @IsEmail()
+  @IsNotEmpty()
+  email: string;
+
+
+  @IsNotEmpty()
+  @MinLength(6)
+  @MaxLength(12)
+  password: string
+
+
+}
+

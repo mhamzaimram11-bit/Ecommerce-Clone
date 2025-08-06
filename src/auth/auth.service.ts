@@ -4,6 +4,8 @@ import * as bcrypt from 'bcrypt';
 import * as jwt from 'jsonwebtoken';
 import { PrismaService } from 'src/prisma/prisma.service';
 import { SignupDto } from './auth.dto/auth.dto';
+import {  UserType } from 'prisma/databases';
+
 
 @Injectable()
 export class AuthService {
@@ -12,21 +14,25 @@ export class AuthService {
   async signup(dto: SignupDto) {
     const { email, password, fullName } = dto;
     const exisingUser = await this.prisma.user.findUnique({ where: { email } });
+
     if (exisingUser) {
       throw new UnauthorizedException(messages.USER_EMAIL_EXISTS);
     }
     const hashedPassword = await bcrypt.hash(password, 10);
-
+const userType = email.endsWith('@krank.com')
+  ? UserType.ADMIN
+  : UserType.USER;
+  
     const newUser = await this.prisma.user.create({
       data: {
         id: undefined,
         fullName,
         email,
         password: hashedPassword,
+        userType: userType
       },
     });
 
-    
     
     return { message: messages.USER_CREATED, data: newUser };
   }
@@ -46,16 +52,17 @@ export class AuthService {
       throw new Error(messages.JWT_SECRET_UNDEFINED);
     }
 
-    const existingUser = await this.prisma.userDetails.findUnique({
+    const existingUser = await this.prisma.userdetails.findUnique({
       where: { userId: user.id },
     });
     if (!existingUser) {
-      await this.prisma.userDetails.create({
+      await this.prisma.userdetails.create({
         data: {
           userId: user.id,
           fullName: user.fullName,
           phone: '',
-          userType: 'user',
+          userType: user.userType,
+          updatedAt: new Date()
         },
       });
     }
@@ -69,6 +76,7 @@ const data = {
       email: user.email,
       fullName: user.fullName,
       date: new Date(),
+      userType: user.userType,
 }
     return {
     data,  message: messages.LOGIN_SUCCESS,

@@ -21,4 +21,13 @@ export class AuthController {
 login(@Body() loginDto: loginDto) {
     return this.authService.login(loginDto.email, loginDto.password );
 }
+
+
+
+// @Post('adminLogin')
+//     @UsePipes(new ValidationPipe({ whitelist: true }))
+//     AdminUser(@Body()email:string, password){
+
+//     }
+
 }

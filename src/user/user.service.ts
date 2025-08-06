@@ -1,57 +1,88 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { PrismaService } from 'src/prisma/prisma.service';
+import { UserType } from 'prisma/databases';
+import { messages } from './user.messages/user.messages';
 
 @Injectable()
 export class UserService {
   constructor(private prisma: PrismaService) {}
 
   async updateDetails(userId: number, dto: UpdateUserDto) {
-    const existing = await this.prisma.userDetails.findUnique({ where: { userId } });
+    const existing = await this.prisma.userdetails.findUnique({
+      where: { userId },
+    });
 
     if (!existing) {
+      const user = await this.prisma.user.findUnique({
+        where: { id: userId },
+        select: { email: true },
+      });
 
-      return this.prisma.userDetails.create({
+      await this.prisma.userdetails.create({
         data: {
           userId,
-          // email,
           fullName: dto.fullName || '',
           phone: dto.phone || '',
-          userType:'buyer',
+          userType: UserType.USER,
+          updatedAt: new Date(),
+        },
+      });
+    } else {
+      await this.prisma.userdetails.update({
+        where: { userId },
+        data: {
+          fullName: dto.fullName ?? existing.fullName,
+          phone: dto.phone ?? existing.phone,
+          updatedAt: new Date(),
         },
       });
     }
 
-
-    return this.prisma.userDetails.update({
-      where: { userId },
-      data: {
-        ...dto,
-      },
+    const user = await this.prisma.user.findUnique({
+      where: { id: userId },
+      select: { email: true },
     });
-  };
 
+    const details = await this.prisma.userdetails.findUnique({
+      where: { userId },
+    });
 
+const data = {
+     userId,
+      email: user?.email,
+      fullName: details?.fullName || '',
+      phone: details?.phone || '',
+      userType: details?.userType ,
+}
 
-  async getUserProfile(userId: number) {
-  const user = await this.prisma.user.findUnique({
-    where: { id: userId },
-    include: {
-      details: true,
-    },
-  });
-
-  if (!user) {
-    throw new NotFoundException('User not found');
+    return {
+      data,
+      message: messages.USER_UPDATED
+    }
   }
 
-  const data=   {  id: user.id,
-    email: user.email,
-    fullName: user.details?.fullName || '',
-    phone: user.details?.phone || '',
-    userType: user.details?.userType || '',
+  async getUserProfile(userId: number) {
+    const user = await this.prisma.user.findUnique({
+      where: { id: userId },
+      include: {
+        details: true,
+      },
+    });
+
+    if (!user) {
+      throw new NotFoundException('User not found');
+    }
+
+    const data = {
+      id: user.id,
+      email: user.email,
+      fullName: user.details?.fullName || '',
+      phone: user.details?.phone || '',
+      userType: user.details?.userType || '',
+    };
+    return {
+      data,
+    };
+  }
 }
-  return {
-  data
-  };
-}}
