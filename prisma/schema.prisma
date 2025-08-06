@@ -1,0 +1,36 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "./databases"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  email     String   @unique(map: "User_email_key")
+  fullName  String
+  createdAt DateTime @default(now())
+  password  String
+  details  UserDetails?
+
+}
+
+
+model UserDetails {
+  id        Int      @id @default(autoincrement())
+  userId    Int      @unique
+  fullName  String
+  phone     String
+  userType  UserType
+  updatedAt DateTime @updatedAt
+
+  user      User     @relation(fields: [userId], references: [id])
+}
+
+enum UserType {
+  BUYER
+  ADMIN
+}
