@@ -8,29 +8,74 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-model user {
-  id          Int           @id @default(autoincrement())
-  email       String        @unique(map: "User_email_key")
-  createdAt   DateTime      @default(now())
-  password    String
-  fullName    String
-  userType    UserType @default(USER)
- details userdetails?
-}
-
-model userdetails {
-  id        Int                  @id @default(autoincrement())
-  userId    Int                  @unique
-
-  fullName  String
-  phone     String
-  userType  UserType
-  updatedAt DateTime
-  user      user                 @relation(fields: [userId], references: [id])
-}
-
-
 enum UserType {
   USER
   ADMIN
 }
+
+
+model user {
+  id        Int           @id @default(autoincrement())
+  email     String        @unique(map: "User_email_key")
+  createdAt DateTime      @default(now())
+  password  String
+  fullName  String
+  userType  UserType      @default(USER)
+  details   userdetails?
+  Inventory Inventory[]
+  carts     Cart[]
+  payments  Payment[]
+}
+
+model userdetails {
+  id        Int       @id @default(autoincrement())
+  userId    Int       @unique
+  fullName  String
+  phone     String
+  userType  UserType
+  updatedAt DateTime
+  user      user     @relation(fields: [userId], references: [id])
+}
+
+
+model Inventory {
+  inventory_id      Int        @id @default(autoincrement())
+  inventoryName     String
+  yearOfManufacture Float?
+  inventoryNumber   String?
+  description       String?
+  price             Float?
+  pictureUrl        String?
+  createdAt         DateTime   @default(now())
+  isSold            Boolean    @default(false)
+  updatedAt         DateTime   @updatedAt
+  createdBy         user      @relation(fields: [createdById], references: [id])
+  createdById       Int
+  carts             Cart[]
+  }
+
+
+  model Cart {
+  cartId            Int        @id @default(autoincrement())
+  user              user      @relation(fields: [userId], references: [id])
+  userId            Int
+  inventory         Inventory @relation(fields: [inventoryId], references: [inventory_id])
+  inventoryId       Int
+  createdAt         DateTime   @default(now())
+  @@unique([userId, inventoryId])
+  }
+
+
+  model Payment {
+  id                Int        @id @default(autoincrement())
+  orderId           String     @unique
+  user              user      @relation(fields: [userId], references: [id])
+  userId            Int
+  status            String     @default("IN_PROGRESS") // Later can be "COMPLETED", "FAILED"
+  amount            Float
+  createdAt         DateTime   @default(now())
+}
+
+
+
+  

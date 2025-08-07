@@ -2,6 +2,7 @@ import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { PassportStrategy } from '@nestjs/passport';
 import { ExtractJwt, Strategy } from 'passport-jwt';
+import { user } from 'prisma/databases';
 
 @Injectable()
 export class JwtStrategy extends PassportStrategy(Strategy) {
@@ -13,11 +14,15 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
     });
   }
 
-  async validate(payload: { id: number; email: string }) {
+  async validate(payload: { id: number; email: string; userType: string }) {
     if (!payload || !payload.id) {
       throw new UnauthorizedException('Invalid token');
     }
 
-    return payload;
+    return     {
+id: payload.id,
+    email: payload.email,
+    userType: payload.userType
   }
+}
 }

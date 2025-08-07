@@ -1,3 +1,4 @@
 export const messages = {
-  USER_UPDATED: 'User Updated successfully'
+  USER_UPDATED: 'User Updated successfully',
+
 }

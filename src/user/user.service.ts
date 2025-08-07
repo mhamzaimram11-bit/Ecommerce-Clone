@@ -14,10 +14,10 @@ export class UserService {
     });
 
     if (!existing) {
-      const user = await this.prisma.user.findUnique({
-        where: { id: userId },
-        select: { email: true },
-      });
+      // const user = await this.prisma.user.findUnique({
+      //   where: { id: userId },
+      //   select: { email: true },
+      // });
 
       await this.prisma.userdetails.create({
         data: {
@@ -58,7 +58,7 @@ const data = {
 
     return {
       data,
-      message: messages.USER_UPDATED
+      message: messages.USER_UPDATED,
     }
   }
 

@@ -24,10 +24,6 @@ login(@Body() loginDto: loginDto) {
 
 
 
-// @Post('adminLogin')
-//     @UsePipes(new ValidationPipe({ whitelist: true }))
-//     AdminUser(@Body()email:string, password){
 
-//     }
 
 }

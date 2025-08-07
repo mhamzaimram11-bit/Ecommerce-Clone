@@ -67,7 +67,7 @@ const userType = email.endsWith('@krank.com')
       });
     }
     const token = jwt.sign(
-      { id: user.id, email: user.email },
+      { id: user.id, email: user.email, userType: user.userType },
       process.env.JWT_SECRET,
     );
 const data = {

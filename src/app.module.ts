@@ -5,9 +5,12 @@ import { PrismaModule } from './prisma/prisma.module';
 import { AuthModule } from './auth/auth.module';
 import { UserModule } from './user/user.module';
 import { ConfigModule } from '@nestjs/config';
+import { InventoryModule } from './inventory/inventory.module';
+import { CartModule } from './cart/cart.module';
+import { PaymentModule } from './payment/payment.module';
 
 @Module({
-  imports: [ ConfigModule.forRoot({ isGlobal: true }),PrismaModule, AuthModule, UserModule],
+  imports: [ ConfigModule.forRoot({ isGlobal: true }),PrismaModule, AuthModule, UserModule, InventoryModule, CartModule, PaymentModule],
   controllers: [AppController],
   providers: [AppService],
 })
